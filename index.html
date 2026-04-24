@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemilos SMAN 1 Sleman 2026</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animation-fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar-animate {
+            animation: progress 3s ease-in-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100 flex flex-col font-sans">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-md py-4 px-6 mb-8 rounded-b-xl border-t-4 border-orange-600">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="logo-sman1.png" alt="Logo SMAN 1 Sleman" class="w-12 h-12 md:w-14 md:h-14 object-contain rounded-full">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-gray-800">SMA Negeri 1 Sleman</h1>
+                    <p class="text-sm text-gray-500 font-medium tracking-wide">Aplikasi Pemilos Tahun 2026</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-center md:items-end bg-gray-50 px-4 py-2 rounded-lg border border-gray-100">
+                <div id="clock-time" class="text-2xl font-mono font-bold text-orange-700 tracking-wider">00:00:00</div>
+                <div id="clock-date" class="text-xs text-gray-500 font-medium">Memuat tanggal...</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <!-- VIEW 1: HALAMAN LOGIN -->
+        <div id="view-login" class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animation-fade-in">
+            <div id="login-header" class="p-6 text-center transition-colors bg-orange-600">
+                <h2 class="text-2xl font-bold text-white mb-1">Selamat Datang</h2>
+                <p id="login-subtitle" class="text-white text-opacity-90 text-sm">Silakan masuk untuk memberikan suara Anda</p>
+            </div>
+            
+            <div id="login-form" class="p-8">
+                <div id="time-warning" class="hidden mb-6 bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm text-center font-medium">
+                    Waktu pemilihan hanya dibuka pada pukul <br/><span class="text-lg font-bold">08:00 - 14:00</span>
+                </div>
+                <div id="login-error" class="hidden mb-4 bg-red-50 text-red-600 p-3 rounded-lg flex items-start gap-2 text-sm text-left">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span id="login-error-text">Pesan error</span>
+                </div>
+                
+                <div class="mb-5">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="username">Username</label>
+                    <input id="username" type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all" placeholder="Masukkan username" required>
+                </div>
+                
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="password">Password</label>
+                    <input id="password" type="password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all" placeholder="Masukkan password" required>
+                </div>
+                
+                <button onclick="handleLogin()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all transform hover:-translate-y-0.5">
+                    MASUK SEKARANG
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 2: HALAMAN PEMILIHAN -->
+        <div id="view-voting" class="hidden w-full max-w-6xl mx-auto animation-fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-center bg-white p-6 rounded-xl shadow-sm mb-8 border border-gray-100">
+                <div class="flex items-center gap-4 mb-4 md:mb-0">
+                    <div class="bg-orange-100 p-3 rounded-full text-orange-600 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-user text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Pemilih Aktif:</p>
+                        <h3 id="voter-name" class="text-xl font-bold text-gray-800">Nama Siswa</h3>
+                        <p id="voter-class" class="font-medium text-orange-600">Kelas</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="flex items-center gap-2 text-gray-500 hover:text-red-600 transition-colors px-4 py-2 rounded-lg hover:bg-red-50">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span class="font-medium">Keluar</span>
+                </button>
+            </div>
+
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-3">Pilih Kandidat Ketua OSIS</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Klik pada foto atau tombol pilih pada kandidat pilihan Anda. Gunakan hak suara Anda dengan bijak, satu suara menentukan masa depan sekolah.</p>
+            </div>
+
+            <div id="candidates-container" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+
+        <!-- VIEW 3: HALAMAN ADMIN -->
+        <div id="view-admin" class="hidden w-full max-w-6xl mx-auto animation-fade-in bg-white rounded-xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-orange-100 w-12 h-12 flex items-center justify-center rounded-xl text-orange-700">
+                        <i class="fa-solid fa-database text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Data Pemilih (Spreadsheet)</h2>
+                        <p class="text-gray-500 text-sm">Rekapitulasi waktu real-time</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="flex items-center gap-2 bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition-colors">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700">
+                            <th class="p-4 rounded-tl-lg font-semibold">Waktu Memilih</th>
+                            <th class="p-4 font-semibold">Nama Pemilih</th>
+                            <th class="p-4 font-semibold">Kelas</th>
+                            <th class="p-4 rounded-tr-lg font-semibold">Kandidat Dipilih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body"></tbody>
+                </table>
+            </div>
+            <div class="mt-4 flex justify-between items-center text-sm text-gray-500">
+                <p>Total Suara Masuk: <span id="total-votes" class="font-bold text-orange-600">0</span></p>
+                <button onclick="resetData()" class="text-red-500 hover:text-red-700 underline">
+                    Reset Data (Untuk Testing)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL 1: SUKSES LOGIN -->
+    <div id="modal-login" class="hidden fixed inset-0 bg-orange-900 bg-opacity-80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center transform scale-100 animate-bounce-in">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5 text-green-500">
+                <i class="fa-solid fa-circle-check text-5xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Anda berhasil login!</h2>
+            <div class="bg-gray-50 rounded-xl p-4 mt-4 border border-gray-100">
+                <p class="text-gray-500 text-sm mb-1">Selamat Datang,</p>
+                <p id="modal-voter-name" class="text-lg font-bold text-orange-700">Nama</p>
+                <p id="modal-voter-class" class="font-semibold text-gray-600">Kelas</p>
+            </div>
+            <p class="text-xs text-gray-400 mt-6 animate-pulse">Mempersiapkan surat suara...</p>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SUKSES MEMILIH -->
+    <div id="modal-vote" class="hidden fixed inset-0 bg-orange-900 bg-opacity-90 flex items-center justify-center z-50 p-4 backdrop-blur-md">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center transform scale-100">
+            <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-5 text-orange-600">
+                <i class="fa-solid fa-circle-check text-6xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Anda berhasil melakukan pemilihan!</h2>
+            <p class="text-gray-600 mb-6">Terima kasih atas partisipasi Anda dalam Pemilos SMA Negeri 1 Sleman Tahun 2026.</p>
+            <div class="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-orange-600 h-full"></div>
+            </div>
+            <p class="text-xs text-gray-400 mt-4">Sistem akan kembali ke halaman awal otomatis...</p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="py-6 text-center text-gray-400 text-sm bg-white border-t border-gray-200 mt-auto">
+        &copy; 2026 Panitia Pemilos SMA Negeri 1 Sleman. All rights reserved.
+    </footer>
+
+    <script>
+        // =====================================================
+        // DATA SISWA (MOCK USERS)
+        // =====================================================
+        const MOCK_USERS = [
+            {username: "13851", password: "12345", name: "ADINDA DZAKIA WIBOWO", kelas: "10-A"},
+{username: "13852", password: "12345", name: "AGUSTINA MEYLANI PUTRI", kelas: "10-A"},
+{username: "13853", password: "12345", name: "AIRA INDAH PUSPITA EFFENDY", kelas: "10-A"},
+{username: "13854", password: "12345", name: "ALIFA MUFIDA", kelas: "10-A"},
+{username: "13855", password: "12345", name: "ALVINO HEIDY HANIAN", kelas: "10-A"},
+{username: "13856", password: "12345", name: "ANGGITA AMRANANI", kelas: "10-A"},
+{username: "13857", password: "12345", name: "ANTONIUS DWI BAGUS WICAKSANA", kelas: "10-A"},
+{username: "13858", password: "12345", name: "AUDREYY ANDHAREVA MAVIE", kelas: "10-A"},
+{username: "13860", password: "12345", name: "AURELLIA LUSIANA NURJANNAH", kelas: "10-A"},
+{username: "13861", password: "12345", name: "AYDINA FATHI KHALISA", kelas: "10-A"},
+{username: "13862", password: "12345", name: "BRIGITTA RACLEIFFINA IRWANTO", kelas: "10-A"},
+{username: "13863", password: "12345", name: "CLARA ELANY BUDYASTAMI", kelas: "10-A"},
+{username: "13864", password: "12345", name: "DANIEL VIDION REANDA", kelas: "10-A"},
+{username: "13865", password: "12345", name: "DEVIONA AYUTIRTA PRABOWO", kelas: "10-A"},
+{username: "13866", password: "12345", name: "FARIDA KURNIAWATI", kelas: "10-A"},
+{username: "13867", password: "12345", name: "FRANSISCO BENEDICTO RADITYA GADAFILIA A", kelas: "10-A"},
+{username: "13868", password: "12345", name: "GERARDA DEA RUSPASARI", kelas: "10-A"},
+{username: "13869", password: "12345", name: "Hanif Nur Rahmawati", kelas: "10-A"},
+{username: "13870", password: "12345", name: "HUMAIRA DIANDRA AYU PRASETYO", kelas: "10-A"},
+{username: "13871", password: "12345", name: "JUAN DELANO WIDYADANA", kelas: "10-A"},
+{username: "13872", password: "12345", name: "KHAIRANI AL PALIMBANI", kelas: "10-A"},
+{username: "13873", password: "12345", name: "MARIA ALICIA KANAYA PUTRI", kelas: "10-A"},
+{username: "13874", password: "12345", name: "MEYSEILA SIFAUNNAFISA", kelas: "10-A"},
+{username: "13875", password: "12345", name: "MUHAMMAD AHNAF FATHAN MUBINA", kelas: "10-A"},
+{username: "13876", password: "12345", name: "NADILA PUTRI ARIYANI", kelas: "10-A"},
+{username: "13877", password: "12345", name: "NADINDRA KIRANA PUTRI", kelas: "10-A"},
+{username: "13878", password: "12345", name: "NAYLA SEKAR LARASATI", kelas: "10-A"},
+{username: "13879", password: "12345", name: "RAAHEEL KHALIZA PUTRI", kelas: "10-A"},
+{username: "13880", password: "12345", name: "RADHII PAMBUDI", kelas: "10-A"},
+{username: "13881", password: "12345", name: "SALWA LAISYA RAIHAANUN", kelas: "10-A"},
+{username: "13882", password: "12345", name: "SHAFIRA DWI RIANI", kelas: "10-A"},
+{username: "13883", password: "12345", name: "THEOPHILA ANGGUN MITAYANI", kelas: "10-A"},
+{username: "13884", password: "12345", name: "VIKA SYAIRA HERAWATI", kelas: "10-A"},
+{username: "13885", password: "12345", name: "YULIANUS DHANI KURNIAWAN", kelas: "10-A"},
+{username: "13886", password: "12345", name: "YUSUF FAJAR PRATAMA", kelas: "10-A"},
+{username: "13887", password: "12345", name: "ZIDAN WIDYANT PRASETYO", kelas: "10-A"},
+{username: "13888", password: "12345", name: "ADHWA 'AQILLAH NOERHARDIYANI", kelas: "10-B"},
+{username: "13889", password: "12345", name: "ADVENTIA OLINE YESLIN CADISA", kelas: "10-B"},
+{username: "13890", password: "12345", name: "AISYAH DINI ALMASEVI", kelas: "10-B"},
+{username: "13891", password: "12345", name: "AMALIA DWI NURAINI", kelas: "10-B"},
+{username: "13892", password: "12345", name: "ANDINKA ARLITA PUTRI", kelas: "10-B"},
+{username: "13893", password: "12345", name: "ANGGITA ZOYA NURSYAFA", kelas: "10-B"},
+{username: "13894", password: "12345", name: "AQILA SALWA NUR AINI SYIFA", kelas: "10-B"},
+{username: "13895", password: "12345", name: "ARINDA INTAN CAHYA PUTRI", kelas: "10-B"},
+{username: "13896", password: "12345", name: "ASYIFA KHAIRUNISA SUKMAWAN", kelas: "10-B"},
+{username: "13897", password: "12345", name: "AZZAM KAMIL BAIHAQI", kelas: "10-B"},
+{username: "13898", password: "12345", name: "AZZAM MUBAROQ", kelas: "10-B"},
+{username: "13899", password: "12345", name: "BUNGA INDAH CAHYANINGRUM", kelas: "10-B"},
+            { username: 'admin', password: 'admin', name: 'Panitia Pemilos', kelas: 'Admin', role: 'admin' }
+        ];
+
+        // =====================================================
+        // DATA KANDIDAT - Sesuaikan nama & foto
+        // =====================================================
+        const CANDIDATES = [
+            { 
+                id: 1, 
+                name: 'Tiara Andini', 
+                photo: 'Calon 1.jpg',
+                visi: 'Mewujudkan OSIS yang aktif, inovatif, dan berkarakter.'
+            },
+            { 
+                id: 2, 
+                name: 'Bagas Prakoso', 
+                photo: 'Calon 2.jpg',
+                visi: 'Menjadikan lingkungan sekolah bersih, asri, dan suportif.'
+            },
+            { 
+                id: 3, 
+                name: 'Citra Lestari', 
+                photo: 'Calon 3.jpg',
+                visi: 'Membangun kreativitas siswa melalui program ekstrakurikuler unggulan.'
+            }
+        ];
+
+        // =====================================================
+        // VARIABEL GLOBAL
+        // =====================================================
+        let currentUser = null;
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAN0nBk_gDKSvn0A2oVbdCZ1jejUdgEclH0phha-w2UwTOdrjkxJfXAMmKTZtJ9kCr/exec';
+
+        // =====================================================
+        // DOM ELEMENTS
+        // =====================================================
+        const viewLogin = document.getElementById('view-login');
+        const viewVoting = document.getElementById('view-voting');
+        const viewAdmin = document.getElementById('view-admin');
+        const loginError = document.getElementById('login-error');
+        const loginErrorText = document.getElementById('login-error-text');
+        const timeWarning = document.getElementById('time-warning');
+        const loginHeader = document.getElementById('login-header');
+        const loginSubtitle = document.getElementById('login-subtitle');
+
+        // =====================================================
+        // JAM DIGITAL & CEK WAKTU
+        // =====================================================
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock-time').textContent = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+            document.getElementById('clock-date').textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            const hour = now.getHours();
+            const isVotingOpen = hour >= 8 && hour < 14;
+            if (!isVotingOpen) {
+                loginHeader.classList.remove('bg-orange-600');
+                loginHeader.classList.add('bg-red-600');
+                loginSubtitle.textContent = 'Sesi Pemilihan Sedang Ditutup';
+                timeWarning.classList.remove('hidden');
+            } else {
+                loginHeader.classList.remove('bg-red-600');
+                loginHeader.classList.add('bg-orange-600');
+                loginSubtitle.textContent = 'Silakan masuk untuk memberikan suara Anda';
+                timeWarning.classList.add('hidden');
+            }
+            return isVotingOpen;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // =====================================================
+        // RENDER KANDIDAT
+        // =====================================================
+        function renderCandidates() {
+            const container = document.getElementById('candidates-container');
+            container.innerHTML = '';
+            CANDIDATES.forEach(kandidat => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden border border-gray-100 group cursor-pointer flex flex-col";
+                card.onclick = () => handleVote(kandidat.id);
+                card.innerHTML = `
+                    <div class="relative">
+                        <div class="absolute top-0 left-0 bg-orange-600 text-white font-black text-2xl w-12 h-12 flex items-center justify-center rounded-br-2xl z-10">
+                            ${kandidat.id}
+                        </div>
+                        <img src="${kandidat.photo}" alt="Foto ${kandidat.name}"
+                            class="w-full h-72 object-contain bg-gray-50 object-center group-hover:scale-105 transition-transform duration-500"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x300/FFF7ED/EA580C?text=Foto+Kandidat+${kandidat.id}'" />
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
+                            <div class="bg-white text-orange-600 font-bold py-2 px-6 rounded-full opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-lg">
+                                KLIK UNTUK MEMILIH
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 text-center flex-grow flex flex-col">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">${kandidat.name}</h3>
+                        <div class="w-16 h-1 bg-orange-500 mx-auto mb-4 rounded-full"></div>
+                        <p class="text-gray-600 text-sm flex-grow italic">&quot;${kandidat.visi}&quot;</p>
+                        <button class="mt-6 w-full bg-gray-100 group-hover:bg-orange-600 group-hover:text-white text-gray-700 font-bold py-3 px-4 rounded-xl transition-colors duration-300">
+                            PILIH KANDIDAT ${kandidat.id}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        renderCandidates();
+
+        // =====================================================
+        // RENDER TABEL ADMIN
+        // =====================================================
+        function loadAdminData() {
+            const voteData = JSON.parse(localStorage.getItem('pemilos_votes') || '[]');
+            const tbody = document.getElementById('admin-table-body');
+            document.getElementById('total-votes').textContent = voteData.length;
+            tbody.innerHTML = '';
+            if (voteData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-gray-400">Belum ada data pemilihan yang masuk.</td></tr>`;
+                return;
+            }
+            voteData.forEach(vote => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-50 hover:bg-gray-50";
+                tr.innerHTML = `
+                    <td class="p-4 text-sm text-gray-600">${vote.waktu}</td>
+                    <td class="p-4 font-medium text-gray-800">${vote.nama}</td>
+                    <td class="p-4 text-sm text-gray-600">${vote.kelas}</td>
+                    <td class="p-4 font-medium text-orange-700">${vote.kandidat}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // =====================================================
+        // LOGIN HANDLER
+        // =====================================================
+        document.getElementById('username').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        function handleLogin() {
+            loginError.classList.add('hidden');
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value;
+
+            if (!usernameInput || !passwordInput) {
+                showError('Username dan password tidak boleh kosong!');
+                return;
+            }
+
+            const user = MOCK_USERS.find(u => u.username === usernameInput && u.password === passwordInput);
+
+            if (user) {
+                if (user.role === 'admin') {
+                    currentUser = user;
+                    viewLogin.classList.add('hidden');
+                    viewAdmin.classList.remove('hidden');
+                    loadAdminData();
+                    document.getElementById('username').value = '';
+                    document.getElementById('password').value = '';
+                    return;
+                }
+
+                const isVotingOpen = updateClock();
+                if (!isVotingOpen) {
+                    showError('Akses Ditolak: Aplikasi hanya dapat digunakan pada rentang pukul 08:00 - 14:00.');
+                    return;
+                }
+
+                const votedUsers = JSON.parse(localStorage.getItem('pemilos_voted_users') || '[]');
+                if (votedUsers.includes(user.username)) {
+                    showError('Akses Ditolak: Anda terindikasi sudah menggunakan hak suara. Pemilihan hanya 1 kali.');
+                    return;
+                }
+
+                currentUser = user;
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+
+                document.getElementById('modal-voter-name').textContent = currentUser.name;
+                document.getElementById('modal-voter-class').textContent = currentUser.kelas;
+                document.getElementById('voter-name').textContent = currentUser.name;
+                document.getElementById('voter-class').textContent = currentUser.kelas;
+
+                const modalLogin = document.getElementById('modal-login');
+                modalLogin.classList.remove('hidden');
+                setTimeout(() => {
+                    modalLogin.classList.add('hidden');
+                    viewLogin.classList.add('hidden');
+                    viewVoting.classList.remove('hidden');
+                }, 3000);
+
+            } else {
+                showError('Username atau password salah! Periksa kembali NIS dan password Anda.');
+            }
+        }
+
+        function showError(msg) {
+            loginErrorText.textContent = msg;
+            loginError.classList.remove('hidden');
+        }
+
+        // =====================================================
+        // VOTE HANDLER
+        // =====================================================
+        function handleVote(candidateId) {
+            if (!currentUser) return;
+            const candidate = CANDIDATES.find(c => c.id === candidateId);
+            if (!confirm(`Anda yakin ingin memilih:\n\n"${candidate.name}"?\n\nPilihan tidak dapat diubah setelah dikonfirmasi.`)) {
+                return;
+            }
+
+            const now = new Date();
+            const newVote = {
+                waktu: now.toLocaleTimeString('id-ID'),
+                nama: currentUser.name,
+                kelas: currentUser.kelas,
+                kandidat: candidate.name
+            };
+
+            if (GOOGLE_SCRIPT_URL !== 'URL_WEB_APP_ANDA_DISINI') {
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(newVote)
+                }).catch(err => console.error('Gagal mengirim ke spreadsheet:', err));
+            }
+
+            const existingVotes = JSON.parse(localStorage.getItem('pemilos_votes') || '[]');
+            localStorage.setItem('pemilos_votes', JSON.stringify([...existingVotes, newVote]));
+
+            const votedUsers = JSON.parse(localStorage.getItem('pemilos_voted_users') || '[]');
+            localStorage.setItem('pemilos_voted_users', JSON.stringify([...votedUsers, currentUser.username]));
+
+            const modalVote = document.getElementById('modal-vote');
+            const progressBar = document.getElementById('progress-bar');
+            modalVote.classList.remove('hidden');
+            progressBar.classList.remove('progress-bar-animate');
+            void progressBar.offsetWidth;
+            progressBar.classList.add('progress-bar-animate');
+
+            setTimeout(() => {
+                modalVote.classList.add('hidden');
+                handleLogout();
+            }, 3000);
+        }
+
+        // =====================================================
+        // LOGOUT & RESET
+        // =====================================================
+        function handleLogout() {
+            currentUser = null;
+            viewVoting.classList.add('hidden');
+            viewAdmin.classList.add('hidden');
+            viewLogin.classList.remove('hidden');
+        }
+
+        function resetData() {
+            if (confirm('Hapus semua data pemilihan untuk pengujian ulang?')) {
+                localStorage.removeItem('pemilos_votes');
+                localStorage.removeItem('pemilos_voted_users');
+                loadAdminData();
+            }
+        }
+    </script>
+</body>
+</html>
